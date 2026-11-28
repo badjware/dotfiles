@@ -16,8 +16,8 @@
     litellmModel = {{ promptStringOnce . "litellmModel" "LiteLLM model" "in-cluster/Gemma-4-E4B" | quote }}
 
 {{- if eq .chezmoi.hostname "pallet" }}
-    defaultOutput = "DP-2"
+    waybarOutput = "DP-1"
     frpToken = {{ promptStringOnce . "frpToken" "frp auth token" "" | quote }}
 {{- else if eq $chassisType "laptop" }}
-    defaultOutput = "eDP-1"
+    waybarOutput = "eDP-1"
 {{- end }}

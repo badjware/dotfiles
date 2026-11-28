@@ -7,6 +7,7 @@
 {{ if eq .chezmoi.osRelease.id "arch" }}
 {{- $noconfirm := "" }}
 {{- if eq .chassisType "container" }}
+# container build is non-interactive
 {{-   $noconfirm = "--noconfirm" }}
 {{- end }}
 sudo pacman -Syu --noconfirm
@@ -110,7 +111,7 @@ fi
 ## Common ##
 ############
 
-go install github.com/badjware/gitforgefs@latest
+go install github.com/badjware/gitforgefs@dev
 
 {{ if ne .chassisType "container" }}
 

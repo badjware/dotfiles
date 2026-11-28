@@ -129,7 +129,7 @@ packages:
       - https://kubecolor.github.io/packages/rpm/kubecolor.repo
 
     copr:
-      - dwmw2/openconnect
+      - atim/starship
 
     base:
       # archive
@@ -164,6 +164,7 @@ packages:
       - pv
       - ripgrep
       - rsync
+      - starship
       - sudo
       - tmux
       - tree

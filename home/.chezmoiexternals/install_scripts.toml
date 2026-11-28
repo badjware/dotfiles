@@ -11,13 +11,6 @@
     checksum.sha256 = "888b0f05aa17637c48581b1732260d46bfaba239be83cd07c82898d968f219b6"
     executable = true
 
-# update: keep the raw GitHub url; the starship.rs install URL moves
-[".cache/install/starship.sh"]
-    type = "file"
-    url = "https://raw.githubusercontent.com/starship/starship/v1.27.0/install/install.sh"
-    checksum.sha256 = "52c64f14a558034ebeb1907ea9364e802b32474576fd3e68265f73bc33cc8fbb"
-    executable = true
-
 [".cache/install/mirrord.sh"]
     type = "file"
     url = "https://raw.githubusercontent.com/metalbear-co/mirrord/3.290.0/scripts/install.sh"

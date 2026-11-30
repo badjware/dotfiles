@@ -47,6 +47,7 @@ packages:
       - ansible
       - docker
       - frpc
+      - glab
       - helm
       - k9s
       - kubecolor
@@ -179,6 +180,7 @@ packages:
       - docker-buildx
       - docker-cli
       - docker-compose
+      - glab
       - helm
       - k9s
       - kubecolor

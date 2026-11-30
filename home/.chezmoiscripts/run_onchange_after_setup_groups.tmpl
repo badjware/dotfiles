@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Add the groups required by the current user.
+
+set -euo pipefail
+
+{{- if ne .chezmoi.osRelease.id "fedora" }}
+groups=(docker alpm kvm video)
+{{- else }}
+groups=(docker kvm video)
+{{- end }}
+missing=()
+for g in "${groups[@]}"; do
+    if ! id -nG "$USER" | tr ' ' '\n' | grep -qx "$g"; then
+        missing+=("$g")
+    fi
+done
+
+if (( ${#missing[@]} == 0 )); then
+    echo "All required groups are present."
+    exit 0
+fi
+
+echo "Missing groups: ${missing[*]}"
+sudo usermod -aG "$(IFS=,; echo "${missing[*]}")" "$USER"
+echo "Done. Log out and back in for the change to take effect."

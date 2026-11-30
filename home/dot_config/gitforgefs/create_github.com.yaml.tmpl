@@ -53,7 +53,7 @@ git:
   # If set to "init", the local copy will be initialized with `git init` and the remote is configured manually. The git server is nerver queried. (fast)
   # If set to "clone", the local copy will be initialized with `git clone`. (slow)
   # NOTE: If set to "init", the local clone will appear empty. Running `git pull master` will download the files from the git server.
-  on_clone: clone
+  on_clone: init
 
   # If set to true, the local clone will automatically run `git pull` in the local clone if it's on the default branch and the worktree is clean.
   # Pulls are asynchronous so it can take a few minutes for all repositories to sync up.

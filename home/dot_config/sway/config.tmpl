@@ -94,7 +94,9 @@ output "*" {
     hdr off
     {{- end }}
     allow_tearing no
+    {{- if eq .chassisType "desktop" }}
     max_render_time off
+    {{- end }}
 }
 
 #set $output1 "LG Electronics LG QHD 0x00051E95"
@@ -103,6 +105,7 @@ output $output1 {
     {{- if eq .chassisType "desktop" }}
     position 0 0
     {{- else }}
+    # 1920 / 1.25 = 1536
     position 1536 0
     {{- end }}
     allow_tearing yes
@@ -110,7 +113,12 @@ output $output1 {
 
 set $output2 "Hewlett Packard HP ZR2440w CN44020RJF"
 output $output2 {
+    {{- if eq .chassisType "desktop" }}
     position 3440 0
+    {{- else }}
+    # 1536 + 3440
+    position 4976 0
+    {{- end }}
     transform 270
     max_render_time 5
 }
@@ -128,19 +136,8 @@ output $output3 {
 set $output4 eDP-1
 output $output4 {
     position 0 0
-{{- if ne .chezmoi.hostname "pewter" }}
+    # sway lays out outputs in logical pixels: 1920 / 1.25 = 1536
     scale 1.25
-{{- end }}
-}
-
-set $output5 "HP Inc. HP Z24n G2 6CM84415MM"
-output $output5 {
-    position 1536 0
-}
-
-set $output6 "HP Inc. HP Z24n G2 6CM8091BLR"
-output $output6 {
-    position 3456 0
 }
 
 exec "swaymsg create_output"
@@ -148,17 +145,16 @@ output HEADLESS-1 {
     disable
 }
 
-workspace $ws1 output $output2 $output4
-workspace $ws2 output $output2 $output4
-workspace $ws3 output $output1 $output6 $output4
-workspace $ws4 output $output1 $output5
-workspace $ws5 output $output1 $output5
-workspace $ws6 output $output1 $output5
-workspace $ws7 output $output1 $output5
-workspace $ws8 output $output1 $output5
-workspace $ws9 output $output1 $output5
-workspace $ws10 output $output3 $output5 HDMI-A-1
-workspace sunshine output $output1
+workspace $ws1 output $output4 $output2
+workspace $ws2 output $output2
+workspace $ws3 output $output1
+workspace $ws4 output $output1
+workspace $ws5 output $output1
+workspace $ws6 output $output1
+workspace $ws7 output $output1
+workspace $ws8 output $output1
+workspace $ws9 output $output1
+workspace $ws10 output $output3 HDMI-A-1
 
 ### Input configuration
 # mod key
@@ -396,8 +392,3 @@ exec {{ if eq .chezmoi.osRelease.id "fedora" }}~/.local/bin/{{ end }}autotiling
 
 # autostart
 exec /usr/bin/dex{{ if eq .chezmoi.osRelease.id "fedora" }}-autostart{{ end }} --autostart
-{{- if hasPrefix "mtl" .chezmoi.hostname }}
-exec ~/Applications/Logseq.AppImage
-{{- else }}
-exec ~/Applications/Obsidian.AppImage
-{{- end }}

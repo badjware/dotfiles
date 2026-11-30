@@ -49,6 +49,7 @@ application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoff
 application/rtf=libreoffice-writer.desktop
 application/x-wine-extension-ini=dev.zed.Zed.desktop
 application/zip=xarchiver.desktop
+x-scheme-handler/slack=slack.desktop
 
 [Added Associations]
 x-scheme-handler/rdp=org.remmina.Remmina.desktop;
@@ -76,3 +77,4 @@ video/mp4=vlc.desktop;
 application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop;
 application/rtf=libreoffice-writer.desktop;
 application/x-wine-extension-ini=dev.zed.Zed.desktop;
+x-scheme-handler/slack=slack.desktop;

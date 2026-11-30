@@ -72,6 +72,7 @@ packages:
       - dex
       - feh
       - firefox
+      - fuse2 # AppImage runtime needs libfuse.so.2
       - gammastep
       - gnome-keyring
       - grim
@@ -82,6 +83,7 @@ packages:
       - qt6-wayland
       - rocm-smi-lib
       - rofi-wayland
+      - slack-desktop
       - sway
       - swayidle
       - swaylock
@@ -199,8 +201,11 @@ packages:
       - dex-autostart
       - feh
       - firefox
+      - fuse # setuid fusermount helper, invoked by the AppImage runtime
+      - fuse-libs # AppImage runtime needs libfuse.so.2
       - gammastep
-      - gnome-keyring
+      # fedora ships with oo7 as their secret service
+      # - gnome-keyring
       - grim
       - mako
       - pinentry-qt

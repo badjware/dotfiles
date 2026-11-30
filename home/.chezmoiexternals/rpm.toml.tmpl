@@ -1,0 +1,7 @@
+{{- if and (eq .chezmoi.osRelease.id "fedora") (ne .chassisType "container") }}
+# update: no working COPR for Slack; pin to a direct downloads.slack-edge.com build
+[".cache/install/slack.rpm"]
+    type = "file"
+    url = "https://downloads.slack-edge.com/desktop-releases/linux/x64/4.53.292/slack-4.53.292-0.1.el8.x86_64.rpm"
+    checksum.sha256 = "d347d8bb8912f5c79534179a75301a23b72207c05b8929d6f28fad49d7828fb3"
+{{- end }}

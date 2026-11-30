@@ -56,6 +56,11 @@ sudo dnf -y install {{ .packages.fedora.base | join " " }}
 {{ if ne .chassisType "container" }}
 sudo dnf -y install {{ .packages.fedora.base_desktop | join " " }}
 
+# Slack (pinned RPM; no working COPR)
+if ! rpm -q slack &>/dev/null; then
+    sudo dnf -y install ~/.cache/install/slack.rpm
+fi
+
 # swaylock-plugins
 if ! command -v swaylock-plugin &>/dev/null; then
     sudo dnf -y install meson wayland-devel wayland-protocols-devel libxkbcommon-devel cairo-devel gdk-pixbuf2-devel pam-devel scdoc
@@ -108,7 +113,7 @@ fi
 ## Common ##
 ############
 
-go install github.com/badjware/gitforgefs@dev
+go install github.com/badjware/gitforgefs@latest
 
 {{ if ne .chassisType "container" }}
 

@@ -34,7 +34,7 @@ packages:
       - pass
       - pay-respects # AUR
       - pv
-      - python-trafilatura # AUR
+      # - python-trafilatura # AUR
       - ripgrep
       - rsync
       - starship

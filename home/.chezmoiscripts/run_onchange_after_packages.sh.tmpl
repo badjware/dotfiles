@@ -56,10 +56,14 @@ sudo dnf -y install {{ .packages.fedora.base | join " " }}
 {{ if ne .chassisType "container" }}
 sudo dnf -y install {{ .packages.fedora.base_desktop | join " " }}
 
-# Slack (pinned RPM; no working COPR)
-if ! rpm -q slack &>/dev/null; then
-    sudo dnf -y install ~/.cache/install/slack.rpm
-fi
+# install rpm as needed
+for rpm_file in ~/.cache/install/*.rpm; do
+    [ -e "$rpm_file" ] || continue
+    want=$(rpm -qp --qf '%{name}-%{version}-%{release}' "$rpm_file")
+    if ! rpm -q "$want" &>/dev/null; then
+        sudo dnf -y install "$rpm_file"
+    fi
+done
 
 # swaylock-plugins
 if ! command -v swaylock-plugin &>/dev/null; then
@@ -107,15 +111,19 @@ fi
 if ! command -v mirrord &>/dev/null; then
     bash ~/.cache/install/mirrord.sh
 fi
+# no RPM in Fedora or COPR, so use the distro pipx
+if ! command -v trafilatura &>/dev/null; then
+    pipx install trafilatura
+fi
 {{ end }}
 
 ############
 ## Common ##
 ############
 
-go install github.com/badjware/gitforgefs@latest
-
 {{ if ne .chassisType "container" }}
+
+go install github.com/badjware/gitforgefs@dev
 
 if [[ ! -d "$HOME/.themes/Orchis" ]]; then
     git clone --depth 1 https://github.com/vinceliuice/Orchis-theme.git /tmp/orchis
@@ -134,9 +142,5 @@ if [[ ! -d "$HOME/.local/share/icons/Tela-circle" ]]; then
 fi
 
 {{ end }}
-
-# if ! command -v trafilatura &>/dev/null; then
-#     pipx install trafilatura
-# fi
 
 # code: language=bash

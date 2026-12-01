@@ -3,7 +3,14 @@
 {{- if .chezmoi.stdin -}}
 {{-   $trust = fromJson .chezmoi.stdin -}}
 {{- end -}}
+{{- /* setValueAtPath mutates $trust, so serialize it first */ -}}
+{{- $before := toPrettyJson $trust -}}
 {{- /* Pass the key as a list: string paths are split on dots, and the key contains dots */ -}}
-{{- $trust
+{{- $after := $trust
     | setValueAtPath (list (printf "%s/develop/code.badjware.dev/badjware/chaton" .chezmoi.homeDir)) true
-    | toPrettyJson | trimSuffix "\n" -}}
+    | toPrettyJson -}}
+{{- if eq $before $after -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   $after | trimSuffix "\n" -}}
+{{- end -}}

@@ -1,6 +1,6 @@
 # update: no releases; pin to the latest commit SHA (git ls-remote https://github.com/badjware/pibox HEAD)
 [".local/bin/pibox"]
     type = "file"
-    url = "https://raw.githubusercontent.com/badjware/pibox/a7e6d5ee5d7858bf01a3d57e99f8a9f80f3f97cf/launch.py"
-    checksum.sha256 = "d06cfb9194370e7777bf89200cc4585cfadd8d234ee9b713a0e19e84ecd3263a"
+    url = "https://raw.githubusercontent.com/badjware/pibox/be9ee5c1a11c2ee060e2535676ae31831fc14c90/launch.py"
+    checksum.sha256 = "9ef03953d6ed9eb0cffc1a1d077e83405dcbddf5fda2ec763b88682bdb429009"
     executable = true

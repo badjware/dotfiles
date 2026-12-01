@@ -34,6 +34,7 @@ packages:
       - pass
       - pay-respects
       - pv
+      - python-trafilatura # text extraction, used by pi's fetch_url extension
       - ripgrep
       - rsync
       - starship
@@ -47,6 +48,7 @@ packages:
       - ansible
       - docker
       - frpc
+      - gh
       - glab
       - helm
       - k9s
@@ -71,6 +73,7 @@ packages:
       - brightnessctl
       - corectrl
       - dex
+      - discord
       - feh
       - firefox
       - fuse2 # AppImage runtime needs libfuse.so.2
@@ -89,6 +92,7 @@ packages:
       - swayidle
       - swaylock
       - swaylock-plugin
+      - teams-for-linux # AUR
       - thunar
       - thunar-archive-plugin
       - waybar
@@ -180,6 +184,7 @@ packages:
       - docker-buildx
       - docker-cli
       - docker-compose
+      - gh
       - glab
       - helm
       - k9s

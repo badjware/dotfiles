@@ -3,8 +3,15 @@
 {{- if .chezmoi.stdin -}}
 {{-   $settings = fromJson .chezmoi.stdin -}}
 {{- end -}}
-{{- $settings
+{{- /* setValueAtPath mutates $settings, so serialize it first */ -}}
+{{- $before := toPrettyJson $settings -}}
+{{- $after := $settings
     | setValueAtPath "litellm.skills.enabled" false
     | setValueAtPath "litellm.mcp.enabled" false
     | setValueAtPath "tuiMode" "regular"
-    | toPrettyJson | trimSuffix "\n" -}}
+    | toPrettyJson -}}
+{{- if eq $before $after -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   $after | trimSuffix "\n" -}}
+{{- end -}}

@@ -14,6 +14,7 @@
     executable = true
 
 {{- if eq .chezmoi.hostname "pallet" }}
+# update: newer tags may publish only the win64 installer; keep the newest tag with the BitBox-<ver>-x86_64.AppImage asset (v4.53.1 has none)
 ["Applications/BitBox.AppImage"]
     type = "file"
     url = "https://github.com/BitBoxSwiss/bitbox-wallet-app/releases/download/v4.53.0/BitBox-4.53.0-x86_64.AppImage"

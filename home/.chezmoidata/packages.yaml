@@ -2,7 +2,7 @@ packages:
   arch:
     base:
       - etc-update
-      - pikaur
+      - pikaur # AUR
 
       # archive
       - 7zip
@@ -32,9 +32,9 @@ packages:
       - npm
       - openssh
       - pass
-      - pay-respects
+      - pay-respects # AUR
       - pv
-      - python-trafilatura # text extraction, used by pi's fetch_url extension
+      - python-trafilatura # AUR
       - ripgrep
       - rsync
       - starship
@@ -47,15 +47,15 @@ packages:
       # devops
       - ansible
       - docker
-      - frpc
-      - gh
+      - frpc # AUR
+      - github-cli
       - glab
       - helm
       - k9s
-      - kubecolor
+      - kubecolor # AUR
       - kubectl
       - kustomize
-      - mirrord-bin
+      - mirrord-bin # AUR
       - terraform
 
       # language / runtimes
@@ -82,16 +82,16 @@ packages:
       - grim
       - libappindicator-gtk3
       - mako
-      - mpvpaper
+      - mpvpaper # AUR
       - qt5-wayland
       - qt6-wayland
       - rocm-smi-lib
       - rofi-wayland
-      - slack-desktop
+      - slack-desktop # AUR
       - sway
       - swayidle
       - swaylock
-      - swaylock-plugin
+      - swaylock-plugin # AUR
       - teams-for-linux # AUR
       - thunar
       - thunar-archive-plugin
@@ -118,7 +118,7 @@ packages:
       - ttf-hack
       - ttf-liberation
       # - ttf-material-design-icons-git
-      - ttf-ms-win10-auto
+      - ttf-ms-win10-auto # AUR
 
       # theming
       - breeze-cursors

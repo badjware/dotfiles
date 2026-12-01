@@ -109,6 +109,11 @@ output $output1 {
     position 1536 0
     {{- end }}
     allow_tearing yes
+    {{- if eq .chassisType "desktop" }}
+    max_render_time off
+    {{- else }}
+    max_render_time 5
+    {{- end }}
 }
 
 set $output2 "Hewlett Packard HP ZR2440w CN44020RJF"
@@ -138,6 +143,7 @@ output $output4 {
     position 0 0
     # sway lays out outputs in logical pixels: 1920 / 1.25 = 1536
     scale 1.25
+    max_render_time 5
 }
 
 exec "swaymsg create_output"

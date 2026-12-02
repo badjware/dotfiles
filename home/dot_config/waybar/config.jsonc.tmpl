@@ -14,7 +14,13 @@
     // Choose the order of the modules
     "modules-left": ["sway/workspaces", "sway/mode"],
     "modules-center": [],
-    "modules-right": ["clock", "network", "cpu", "custom/gpu", "memory", "battery", "backlight", "wireplumber", "custom/vpn", "idle_inhibitor", "tray"],
+    "modules-right": [
+        "clock", "network", "cpu", "custom/gpu", "memory", "battery",
+        {{- if eq .chassisType "laptop" }}
+        "backlight",
+        {{- end }}
+        "wireplumber", "custom/vpn", "idle_inhibitor", "tray"
+    ],
 
     // Modules configuration
     "sway/workspaces": {
@@ -50,12 +56,14 @@
         "format": " {percentage:3}%",
         "tooltip-format": "RAM:  {used:0.1f}/{total:0.1f}GiB\nSwap: {swapUsed:0.1f}/{swapTotal:0.1f}GiB"
     },
+{{- if eq .chassisType "laptop" }}
     "backlight": {
         "format": "{icon} {percent:3}%",
         "format-icons": ["", "", ""],
         "on-scroll-up": "{{ .chezmoi.destDir }}/.local/bin/brightness-control up",
         "on-scroll-down": "{{ .chezmoi.destDir }}/.local/bin/brightness-control down"
     },
+{{- end }}
     "battery": {
         "states": {
             "full": 100,

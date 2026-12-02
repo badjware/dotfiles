@@ -50,6 +50,7 @@ application/rtf=libreoffice-writer.desktop
 application/x-wine-extension-ini=dev.zed.Zed.desktop
 application/zip=xarchiver.desktop
 x-scheme-handler/slack=slack.desktop
+application/pdf=org.mozilla.firefox.desktop
 
 [Added Associations]
 x-scheme-handler/rdp=org.remmina.Remmina.desktop;

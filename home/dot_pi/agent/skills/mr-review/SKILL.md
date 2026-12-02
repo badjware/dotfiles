@@ -1,7 +1,7 @@
 ---
 name: mr-review
-description: "Deep-reviews a GitLab merge request or GitHub pull request: semantic what/why/how analysis, flags code areas needing attention (correctness risks, design choices, security implications, missing tests, introduced TODOs), lists existing discussion threads to avoid duplicates, answers questions about the change, and proofreads the user's draft review notes for grammar and correctness. Use when the user wants to review a merge request or pull request, or asks about a specific one."
-version: 1
+description: "Deep-reviews a GitLab merge request or GitHub pull request: semantic what/why/how analysis, suggests a file review order, flags code areas needing attention with links to the code (correctness risks, design choices, drift from the existing code, hardcoded values, security implications, missing tests), lists existing discussion threads to avoid duplicates, answers questions about the change, and proofreads the user's draft review notes for grammar and correctness. Use when the user wants to review a merge request or pull request, or asks about a specific one."
+version: 2
 updated: 2026-12-02
 compatibility: "Requires python3 (stdlib only) and network access to the forge host. GitHub auth uses GITHUB_TOKEN or the gh CLI. GitLab auth uses GITLAB_TOKEN or the glab CLI."
 ---
@@ -9,6 +9,8 @@ compatibility: "Requires python3 (stdlib only) and network access to the forge h
 # MR and PR review
 
 Assists with reviewing a GitLab merge request or a GitHub pull request in three phases: initial analysis, Q&A, and notes proofreading.
+
+The review is static analysis. Do not build, test, or run the project's code to check a finding unless the user asks. This is the job of the CI pipeline. Read the diff and the code instead. The skill's own script and read-only commands such as `rg`, `jq`, and `git log` are allowed. This also applies to the snapshots: read their files, never run them.
 
 ## Setup
 
@@ -27,10 +29,13 @@ Run the fetch script:
 python3 ./scripts/fetch_review.py <mr-or-pr-url>
 ```
 
-The script outputs JSON with these keys:
+The script saves the full data to a JSON file and prints a summary: the path of the file, the metadata, the description, the number of discussions and draft notes, and one Markdown link for each changed file with its status and line counts. Use these file links exactly as printed in the review order. Do not build file links yourself. Run the fetch script only once in Phase 1: the summary does not change, so scroll back to it instead of running the script again.
 
-- `mr`: title, description, source branch, target branch, draft flag
-- `changes`: list of file diffs (`old_path`, `new_path`, `new_file`, `deleted_file`, `renamed_file`, `diff`)
+Read diffs, discussions, and draft notes from the JSON file with `jq`. Do not print the whole file, because it is often too large for the bash tool. The JSON has these keys:
+
+- `forge`, `repo_url`: the forge type and the web URL of the repository
+- `mr`: title, description, source branch, target branch, head commit SHA, draft flag
+- `changes`: list of file diffs (`old_path`, `new_path`, `new_file`, `deleted_file`, `renamed_file`, `diff`, `url`). `url` opens the file in the forge diff view.
 - `discussions`: existing comment threads (`file`, `line`, `resolved`, `notes`). `resolved` is always null on GitHub, whose REST API does not expose it.
 - `draft_notes`: the user's unsubmitted notes. Empty on GitHub.
 - `skipped_files`, when present: files the forge returned without a patch, because they are binary or too large
@@ -38,11 +43,46 @@ The script outputs JSON with these keys:
 
 If `skipped_files` or `truncated_files` is present, mention it briefly.
 
+### Snapshots
+
+Download snapshots of the target branch and of the head commit. The script gets them from the forge API, without `git`, and prints both folders:
+
+```bash
+python3 ./scripts/fetch_review.py snapshot <json-file>
+```
+
+- `target`: the code before the change. Use it to search the existing code.
+- `head`: the code with the change. Use it to read a changed file in full and to get line numbers in the new version.
+
+Do not get repository files any other way, for example with `curl` or raw file URLs. Do not use a local checkout: it can be out of date or hold local edits.
+
+### Search the existing code
+
+Look for drift: new code that repeats a function, implementation, type, or value that already exists, or that does differently what existing code already does.
+
+In the `target` folder, search with `rg -n <pattern>` for each new function, type, and constant name, and for each literal value in the diff. The `target` snapshot does not hold the change, so the change itself cannot appear as a match.
+
+If the snapshot command fails, skip the search and say so in the report.
+
+### Code links
+
+Every code link in "Areas Needing Attention" comes from the `link` command, including links to existing code. Never build or edit a code link yourself, even when its pattern looks obvious. When a finding needs a line you have no link for, run the command again.
+
+Give each line as `<path>:<line>`, with the line number from the `head` snapshot for a changed file, or from the `target` snapshot for existing code. Give a bare `<path>` to link to the whole file. Copy paths exactly from the diff, or from `rg` run inside a snapshot folder, so that paths are relative to the repository root:
+
+```bash
+python3 ./scripts/fetch_review.py link <json-file> <path>[:<line>] ...
+```
+
+A line shown in the diff links to the diff view. Other lines link to the file at the head commit, or on the target branch if the change does not touch the file. Once the snapshot exists, the command checks that each path outside the change exists on the target branch. If it reports a missing path, find the correct path before you use it in the report.
+
 ### Analysis to produce
 
 **Do not** report things the user can see for themselves (author, pipeline status, conflict status, file sizes). Focus on understanding.
 
 Read [references/overview-template.md](references/overview-template.md) and fill it in. Follow it exactly: omit sections that do not apply, do not add sections that are not in the template.
+
+Do not list or summarize the existing discussions in the report, not even in a closing paragraph. Phase 3 uses them to find duplicate notes. A finding can mention a thread that already raises the same point, in one clause.
 
 ---
 
@@ -56,7 +96,7 @@ If something the user asks about cannot be answered from the current context (e.
 
 ## Phase 3: Notes proofreading
 
-On GitLab, the user's draft notes are already in the `draft_notes` key of the Phase 1 output. GitHub has no API for unsubmitted review comments, so ask the user to paste their notes or give the path of a file that holds them.
+On GitLab, run the fetch script again, because the user usually writes notes after Phase 1. Then read the `draft_notes` key of the JSON file. GitHub has no API for unsubmitted review comments, so ask the user to paste their notes or give the path of a file that holds them.
 
 If there are no notes to review, tell the user.
 

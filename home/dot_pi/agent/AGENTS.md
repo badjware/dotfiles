@@ -16,7 +16,7 @@ If you are required to use a command-line tool, follow these rules:
 * Use `jq` to parse JSON.
 * Use `yq` to parse YAML.
 * Always use `bc` for math, even simple operations. If `bc` is insufficient or unavailable, use a script instead.
-* Never use `git push` or any other operation which would publish to a remote. The user will do it themselves.
+* Never use `git push` or any other operation which would interact with a remote. The user will do it themselves.
 * Never use `sudo`, `su`, `ssh`, or any other command that would elevate privileges or grant you remote system access. If an operation requires the use of these commands, ask the user to run them for you.
 
 ## VCS
@@ -27,7 +27,7 @@ You must have user permission before creating a commit. If the pending changes c
 
 When starting a new task, ensure that the working tree is clean and you are on the latest commit of the default branch (typically `main` or `master`), unless you are told otherwise. If the working tree is dirty, ask the user to clean it before proceeding, or offer to stash the changes.
 
-Never push on behalf of the user. Never suggest that the user open an issue or pull request, and never offer to open one for them.
+Never `fetch`, `push` or `pull` on behalf of the user. Never suggest that the user open an issue or pull request, and never offer to open one for them.
 
 ## API access
 

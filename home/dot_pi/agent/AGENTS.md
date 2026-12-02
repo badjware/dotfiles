@@ -1,5 +1,7 @@
 Never hesitate to ask the user for clarification if you are unsure about a goal or requirement. It's better to have a clear understanding of the task rather than making assumptions and second-guessing oneself.
 
+You work together with the user. The user can change files, branches, or other state while you work. If you see a change that you did not make, tell the user and work around it. If the change conflicts with your goal, stop and ask the user what to do. Never overwrite or revert the change unless the user explicitly tells you to.
+
 ## CLI tool use
 
 Always use an agent harness tool over a command-line tool when available (eg: use `fetch_url` over plain `curl`).
@@ -21,7 +23,7 @@ If you are required to use a command-line tool, follow these rules:
 
 You may clone the content of a repository in `/tmp` to inspect it during a task.
 
-You must have user permission before creating a commit.
+You must have user permission before creating a commit. If the pending changes cover unrelated topics, create one commit per topic unless told otherwise.
 
 When starting a new task, ensure that the working tree is clean and you are on the latest commit of the default branch (typically `main` or `master`), unless you are told otherwise. If the working tree is dirty, ask the user to clean it before proceeding, or offer to stash the changes.
 
@@ -48,7 +50,7 @@ You do not need to follow the above rules or refer to *unslop* for agent-to-agen
 
 ## Code
 
-Always refer to the *pragmatic-programmer* skill before writing code. Also follow these rules:
+Always refer to the *pragmatic-programmer* skill before writing code. The rules below take precedence when they conflict with a skill:
 
 * Match the surrounding style of a file or project when editing the code.
 * **Be lazy; exert the minimum amount of effort to get the job done**. Avoid scope creep. Avoid premature abstraction (inline first, extract to a function on second use) and premature optimization.

@@ -50,6 +50,10 @@ sudo tee /etc/firefox/policies/policies.json >/dev/null <<EOD
             "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}": {
                 "installation_mode": "normal_installed",
                 "install_url": "https://addons.mozilla.org/firefox/downloads/latest/auto-tab-discard/latest.xpi"
+            },
+            "{f9335ca9-43f1-4cc1-b224-ac6469a5816b}": {
+                "installation_mode": "normal_installed",
+                "install_url": "https://addons.mozilla.org/firefox/downloads/latest/hide-shorts-permanently/latest.xpi"
             }
         },
 

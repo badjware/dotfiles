@@ -24,3 +24,11 @@
     exact = true
     stripComponents = 2
     include = ["*/pragmatic-programmer/**"]
+
+# https://github.com/wondelai/skills/tree/main/clean-code
+[".pi/agent/skills/clean-code"]
+    type = "archive"
+    url = "https://github.com/wondelai/skills/archive/c37678106e63ef1c5472d848fb3d8b8c5b33fafe.tar.gz"
+    exact = true
+    stripComponents = 2
+    include = ["*/clean-code/**"]

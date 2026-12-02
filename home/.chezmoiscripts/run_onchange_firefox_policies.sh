@@ -46,6 +46,23 @@ sudo tee /etc/firefox/policies/policies.json >/dev/null <<EOD
             "idcac-pub@guus.ninja": {
                 "installation_mode": "normal_installed",
                 "install_url": "https://addons.mozilla.org/firefox/downloads/latest/istilldontcareaboutcookies/latest.xpi"
+            },
+            "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}": {
+                "installation_mode": "normal_installed",
+                "install_url": "https://addons.mozilla.org/firefox/downloads/latest/auto-tab-discard/latest.xpi"
+            }
+        },
+
+        "3rdparty": {
+            "Extensions": {
+                "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}": {
+                    "notification.permission": true,
+                    "number": 10,
+                    "online": true,
+                    "period": 3600,
+                    "pinned": true,
+                    "startup-unpinned": true
+                }
             }
         },
 

@@ -32,8 +32,8 @@ set $ws8 8
 set $ws9 9
 set $ws10 "TV"
 
-# default workspace
-workspace $ws2
+# workspace focused at startup
+workspace $ws3
 
 # window title
 #for_window [class="^.*"] border pixel 2 title_format " %title"
@@ -318,6 +318,7 @@ assign {
     [app_id="teams-for-linux"] $ws1
     [title="Microsoft Teams$"] $ws1
     [class="steam"] $ws4
+    [app_id="md.obsidian.Obsidian"] $ws2
 }
 
 # screen
@@ -400,3 +401,4 @@ exec {{ if eq .chezmoi.osRelease.id "fedora" }}~/.local/bin/{{ end }}autotiling
 
 # autostart
 exec /usr/bin/dex{{ if eq .chezmoi.osRelease.id "fedora" }}-autostart{{ end }} --autostart
+exec ~/Applications/Obsidian.AppImage

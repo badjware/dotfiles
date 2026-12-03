@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Print the GPU load as Waybar JSON. The first match wins:
-# an AMD GPU, an NVIDIA GPU that is awake, then an Intel GPU on the xe driver.
+# an AMD GPU, an NVIDIA GPU, then an Intel GPU on the xe driver.
 
-# Print the Waybar JSON. Arguments: load percentage, tooltip text.
+# Print the Waybar JSON. Arguments: load percentage (or -- when unknown), tooltip text.
 print_status() {
     jq -c -n --arg text "$1%" --arg tooltip "$2" --arg class "gpu" \
-        --argjson percentage "$1" \
+        --argjson percentage "${1/--/0}" \
         '{text: $text, percentage: $percentage, tooltip: $tooltip, class: $class}'
 }
 
@@ -20,13 +20,14 @@ if [[ -n "$usage_file" ]]; then
     exit 0
 fi
 
-# NVIDIA: nvidia-smi wakes the GPU and keeps it awake, so only query it while one of
-# our processes has the GPU open. Processes of other users (docker, nvidia-powerd) are
-# not visible.
+# NVIDIA: nvidia-smi wakes the GPU and keeps it awake, so only query when a process has it open
 for device in /sys/bus/pci/drivers/nvidia/0000:*; do
     [[ -e "$device" ]] || break
-    [[ "$(<"$device/power/runtime_status")" == "suspended" ]] && break
-    [[ -n "$(find /proc/[0-9]*/fd -lname '/dev/nvidia[0-9]*' -print -quit 2>/dev/null)" ]] || break
+    if [[ "$(<"$device/power/runtime_status")" == "suspended" ]] \
+        || [[ -z "$(find /proc/[0-9]*/fd -lname '/dev/nvidia[0-9]*' -print -quit 2>/dev/null)" ]]; then
+        print_status -- ""
+        exit 0
+    fi
     IFS=', ' read -r usage vram_used vram_total power < <(nvidia-smi --id="${device##*/}" \
         --query-gpu=utilization.gpu,memory.used,memory.total,power.draw --format=csv,noheader,nounits)
     print_status "$usage" "VRAM: ${vram_used}MiB/${vram_total}MiB"$'\n'"Power: ${power} W"

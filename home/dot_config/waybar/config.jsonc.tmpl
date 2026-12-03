@@ -105,7 +105,7 @@
     },
     "custom/gpu": {
         "interval": 1,
-        "format": "<span size=\"170%\">󰢮</span><span rise=\"3000\"> {percentage:3}%</span>",
+        "format": "<span size=\"170%\">󰢮</span><span rise=\"3000\"> {text:>4}</span>",
         "return-type": "json",
         "exec": "{{ .chezmoi.destDir }}/.local/bin/waybar-gpu-status",
         "tooltip": true,

@@ -6,15 +6,15 @@
 
 ## What
 
-{2-4 sentence summary of what the change does, based on description and diffs.}
+{1-2 sentences: what the change does, based on the description and the diffs.}
 
 ## Why
 
-{Motivation behind the change. Flag if unclear.}
+{1-2 sentences: the motivation. Flag it if unclear.}
 
 ## How
 
-{Approach taken: architecture, patterns, notable implementation choices. Reference specific files/functions.}
+{Only the implementation choices that are not obvious from the diff and that the description does not explain. At most 3 short bullets. Omit the section if there are none.}
 
 ## Suggested Review Order
 
@@ -25,26 +25,8 @@
 
 ---
 
-## Areas Needing Attention
+## Findings
 
-> Omit any category that does not apply. Start each finding with a short bold label. Each category suggests labels, but use another one when it fits better. When a finding is about specific code, link to it with links from the `link` command. The link text is `path:line` or the name of the symbol, such as a function or a constant. A duplicate or drift finding links to both the new code and the existing code. If the existing code was not searched, say so in one line here.
+> One flat list, sorted by severity: `blocker`, then `issue`, then `question`, then `nit`. Only findings that pass the inclusion rule in SKILL.md. Start each finding with its ID (`F1`, `F2`, ... in list order), the severity, and a short bold label (for example Logic, Edge case, Drift, Duplicate, Missing test, Auth). When a finding is about specific code, link to it with links from the `link` command. The link text is `path:line` or the name of the symbol, such as a function or a constant. A duplicate or drift finding links to both the new code and the existing code. If the existing code was not searched, say so in one line here. If no finding passes the rule, write "Nothing found."
 
-- **{Label}:** [`{path}:{line}` or `{symbol}`]({link}) {finding}
-
-### Correctness Risks
-{Logic that looks wrong or fragile, unhandled edge cases, error handling gaps. Labels: Logic, Edge case, Error handling.}
-
-### Design Concerns
-{Questionable abstractions and coupling. Drift from the existing code: a function, implementation, type, or value that already exists, or an existing pattern done differently. Hardcoded values that belong in a constant or in configuration. Deviation from codebase conventions. Labels: Duplicate, Drift, Hardcoded, Convention, Abstraction.}
-
-### Introduced Complexity
-{Abstractions that may not pull their weight, hard-to-follow logic, new dependencies. Labels: Complexity, Dependency.}
-
-### Security
-{Changes to auth flows, secrets handling, input validation, privilege escalation paths. Labels: Auth, Secrets, Input validation.}
-
-### Missing Tests
-{Changed logic with no accompanying test changes. Label: Missing test.}
-
-### Sensitive Paths
-{Config files, infrastructure, deployment scripts, secret management. Labels: Config, Infrastructure, Deployment.}
+- **F{n}** `{severity}` **{Label}:** [`{path}:{line}` or `{symbol}`]({link}) {finding}

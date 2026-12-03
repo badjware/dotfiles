@@ -1,6 +1,6 @@
 ---
 name: mr-review
-description: "Deep-reviews a GitLab merge request or GitHub pull request: semantic what/why/how analysis, suggests a file review order, flags code areas needing attention with links to the code (correctness risks, design choices, drift from the existing code, hardcoded values, security implications, missing tests), lists existing discussion threads to avoid duplicates, answers questions about the change, and proofreads the user's draft review notes for grammar and correctness. Use when the user wants to review a merge request or pull request, or asks about a specific one."
+description: "Deep-reviews a GitLab merge request or GitHub pull request: semantic what/why/how analysis, suggests a file review order, reports findings with links to the code (correctness risks, design choices, drift from the existing code, hardcoded values, security implications, missing tests), lists existing discussion threads to avoid duplicates, answers questions about the change, and proofreads the user's draft review notes for grammar and correctness. Use when the user wants to review a merge request or pull request, or asks about a specific one."
 version: 2
 updated: 2026-12-02
 compatibility: "Requires python3 (stdlib only) and network access to the forge host. GitHub auth uses GITHUB_TOKEN or the gh CLI. GitLab auth uses GITLAB_TOKEN or the glab CLI."
@@ -66,7 +66,7 @@ If the snapshot command fails, skip the search and say so in the report.
 
 ### Code links
 
-Every code link in "Areas Needing Attention" comes from the `link` command, including links to existing code. Never build or edit a code link yourself, even when its pattern looks obvious. When a finding needs a line you have no link for, run the command again.
+Every code link in "Findings" comes from the `link` command, including links to existing code. Never build or edit a code link yourself, even when its pattern looks obvious. When a finding needs a line you have no link for, run the command again.
 
 Give each line as `<path>:<line>`, with the line number from the `head` snapshot for a changed file, or from the `target` snapshot for existing code. Give a bare `<path>` to link to the whole file. Copy paths exactly from the diff, or from `rg` run inside a snapshot folder, so that paths are relative to the repository root:
 
@@ -82,13 +82,24 @@ A line shown in the diff links to the diff view. Other lines link to the file at
 
 Read [references/overview-template.md](references/overview-template.md) and fill it in. Follow it exactly: omit sections that do not apply, do not add sections that are not in the template.
 
+Look for: logic errors and unhandled edge cases, error handling gaps, drift and duplicates of existing code, hardcoded values that belong in a constant or configuration, convention breaks, abstractions or dependencies that do not pull their weight, security changes (auth, secrets, input validation, privilege), and changed logic without tests. This is a checklist, not a list of sections to fill.
+
+**Inclusion rule.** Report a finding only if all of these are true:
+
+- The reviewer can act on it: ask for a change or ask the author a question.
+- You checked it against the code. If you cannot confirm it, check it now or drop it. Never write "I did not confirm" or "most likely".
+- The description, a document in the change (such as an ADR), or an existing thread does not already acknowledge it as a known trade-off.
+- It reports a problem. Never report that something is fine, expected, or not a blocker.
+
+Severity: `blocker` must change before merge; `issue` should change; `question` needs an answer from the author; `nit` is minor and optional.
+
 Do not list or summarize the existing discussions in the report, not even in a closing paragraph. Phase 3 uses them to find duplicate notes. A finding can mention a thread that already raises the same point, in one clause.
 
 ---
 
 ## Phase 2: Q&A
 
-Answer questions about the change. Reference specific files, functions, or diff lines when relevant.
+Answer questions about the change. The user can refer to a finding by its ID (`F1`, `F2`, ...) from the report. Reference specific files, functions, or diff lines when relevant.
 
 If something the user asks about cannot be answered from the current context (e.g. after a compaction), re-run the fetch script to restore the data, then answer.
 

@@ -122,4 +122,4 @@ Review the notes on two dimensions:
    - Is the user's suggested fix or advice technically sound given the full context of the changes?
    - Are there any contradictions with other parts of the diff the user may have missed?
 
-Present the proofread version with issues called out inline, then a clean final version the user can copy-paste.
+Read [references/notes-template.md](references/notes-template.md) and fill it in. Follow it exactly. Do not add sections that are not in the template, such as extra text for findings the user did not write a note for.

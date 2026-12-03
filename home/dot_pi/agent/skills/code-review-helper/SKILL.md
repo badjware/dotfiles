@@ -1,5 +1,5 @@
 ---
-name: mr-review
+name: code-review-helper
 description: "Deep-reviews a GitLab merge request or GitHub pull request: semantic what/why/how analysis, suggests a file review order, reports findings with links to the code (correctness risks, design choices, drift from the existing code, hardcoded values, security implications, missing tests), lists existing discussion threads to avoid duplicates, answers questions about the change, and proofreads the user's draft review notes for grammar and correctness. Use when the user wants to review a merge request or pull request, or asks about a specific one."
 version: 2
 updated: 2026-12-02

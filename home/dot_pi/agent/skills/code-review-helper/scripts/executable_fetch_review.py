@@ -7,7 +7,7 @@ Usage: fetch_review.py <url>
   GitLab: fetch_review.py https://gitlab.com/mygroup/myproject/-/merge_requests/42
   GitHub: fetch_review.py https://github.com/myorg/myrepo/pull/42
 
-  Saves the full data as JSON to /tmp/mr-review-<project>-<number>.json and
+  Saves the full data as JSON to /tmp/code-review-helper-<project>-<number>.json and
   prints a summary: the file path, metadata, description, counts, and one
   Markdown link per changed file.
 
@@ -63,7 +63,7 @@ from typing import Any
 
 HTTP_TIMEOUT = 60
 PER_PAGE = 100
-USER_AGENT = "mr-review"
+USER_AGENT = "code-review-helper"
 GITHUB_FILE_CAP = 300
 
 
@@ -588,7 +588,7 @@ def main() -> None:
         result = fetch_gitlab(host or os.environ.get("GITLAB_HOST") or "gitlab.com",
                               project, number)
 
-    path = f"/tmp/mr-review-{project.replace('/', '-')}-{number}.json"
+    path = f"/tmp/code-review-helper-{project.replace('/', '-')}-{number}.json"
     with open(path, "w") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
     print_summary(result, path)

@@ -4,6 +4,7 @@
 .pi/agent/skills/cptr-remote-terminal
 .pi/agent/skills/tmux
 .pi/agent/skills/grill-me
+.pi/agent/skills/mr-review
 .local/bin/apod
 .local/bin/setup-outputs
 .local/bin/linux-wallpaperengine

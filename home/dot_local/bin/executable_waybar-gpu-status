@@ -45,6 +45,6 @@ for idle_name in /sys/class/drm/card*/device/tile*/gt*/gtidle/name; do
     elapsed_ms=$(( (time_end - time_start) / 1000 ))
     usage=$(( 100 - (idle_end - idle_start) * 100 / elapsed_ms ))
     (( usage < 0 )) && usage=0
-    print_status "$usage" "Frequency: $(<"$gt/freq0/act_freq")/$(<"$gt/freq0/max_freq") MHz"
+    print_status "$usage" ""
     exit 0
 done

@@ -77,16 +77,20 @@ packages:
       - feh
       - firefox
       - fuse2 # AppImage runtime needs libfuse.so.2
+      - gamemode
       - gammastep
       - gnome-keyring
       - grim
+      - lib32-gamemode # multilib
       - libappindicator-gtk3
       - mako
+      - mangohud
       - mpvpaper # AUR
       - qt5-wayland
       - qt6-wayland
       - rofi-wayland
       - slack-desktop # AUR
+      - steam # multilib
       - sway
       - swayidle
       - swaylock
@@ -220,13 +224,16 @@ packages:
       - firefox
       - fuse # setuid fusermount helper, invoked by the AppImage runtime
       - fuse-libs # AppImage runtime needs libfuse.so.2
+      - gamemode
       - gammastep
       # fedora ships with oo7 as their secret service
       # - gnome-keyring
       - grim
       - mako
+      - mangohud
       - pinentry-qt
       - rofi-wayland
+      - steam # RPM Fusion nonfree
       - sway
       - swayidle
       - swaylock

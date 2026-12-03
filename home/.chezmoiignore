@@ -8,6 +8,12 @@
 .cache/install/mirrord.sh
 {{- end }}
 
+# keep the NVIDIA GPU asleep on laptops
+{{- if ne .chassisType "laptop" }}
+.config/environment.d/nvidia.conf
+.local/bin/prime-run
+{{- end }}
+
 # only setup frp on pallet for now
 {{- if ne .chezmoi.hostname "pallet" }}
 .config/frp

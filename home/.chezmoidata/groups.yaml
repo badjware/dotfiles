@@ -2,11 +2,13 @@ groups:
   arch:
     - alpm
     - docker
+    - gamemode
     - kvm
     - render
     - video
   fedora:
     - docker
+    - gamemode
     - kvm
     - render
     - video

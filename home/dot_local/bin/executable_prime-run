@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run a program on the NVIDIA GPU.
+# Usage: prime-run <command> [args...]
+
+unset VK_LOADER_DRIVERS_DISABLE __EGL_VENDOR_LIBRARY_FILENAMES
+export __NV_PRIME_RENDER_OFFLOAD=1
+export __VK_LAYER_NV_optimus=NVIDIA_only
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+exec "$@"

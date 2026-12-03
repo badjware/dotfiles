@@ -15,7 +15,11 @@ if [[ -n "$usage_file" ]]; then
     device="$(dirname "$usage_file")"
     vram_used=$(numfmt --format="%0.1f" --to=iec-i <"$device/mem_info_vram_used")B
     vram_total=$(numfmt --format="%0.1f" --to=iec-i <"$device/mem_info_vram_total")B
-    power=$(awk '{ printf "%.1f", $1 / 1000000 }' "$device"/hwmon/hwmon*/power1_input)
+    # Some GPU generations expose the power as power1_input, others as power1_average.
+    power=""
+    for file in "$device"/hwmon/hwmon*/power1_average "$device"/hwmon/hwmon*/power1_input; do
+        [[ -r "$file" ]] && { power=$(awk '{ printf "%.1f", $1 / 1000000 }' "$file"); break; }
+    done
     print_status "$(<"$usage_file")" "VRAM: $vram_used/$vram_total"$'\n'"Power: $power W"
     exit 0
 fi

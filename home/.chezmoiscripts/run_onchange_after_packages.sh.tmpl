@@ -24,7 +24,12 @@ fi
 pikaur -S --needed {{ $noconfirm }} {{ .packages.arch.base | join " " }}
 
 {{ if ne .chassisType "container" }}
-pikaur -S --needed {{ .packages.arch.base_desktop | join " " }}
+pikaur -S --needed {{ .packages.arch.base_desktop | join " " }}{{ range .gpuVendors }} {{ index $.packages.arch.gpu . | join " " }}{{ end }}
+{{   if has "nvidia" .gpuVendors }}
+if grep -qE '^HOOKS=.*\bkms\b' /etc/mkinitcpio.conf; then
+    echo "WARNING: the kms hook puts nouveau in the initramfs. Remove it from /etc/mkinitcpio.conf and run 'mkinitcpio -P'." >&2
+fi
+{{   end }}
 {{ end }}
 
 ############
@@ -37,6 +42,9 @@ sudo dnf -y install dnf5-plugins
 {{ range $r := .packages.fedora.repo }}
 sudo dnf -y config-manager addrepo --overwrite --from-repofile {{ $r }}
 {{ end }}
+{{ range $v := .gpuVendors }}{{ range $r := index $.packages.fedora.gpu_repo $v }}
+sudo dnf -y config-manager addrepo --overwrite --from-repofile {{ $r }}
+{{ end }}{{ end }}
 # COPR
 {{ range $c := .packages.fedora.copr }}
 sudo dnf -y copr enable {{ $c }}
@@ -54,7 +62,14 @@ sudo dnf -y update
 sudo dnf -y install {{ .packages.fedora.base | join " " }}
 
 {{ if ne .chassisType "container" }}
-sudo dnf -y install {{ .packages.fedora.base_desktop | join " " }}
+sudo dnf -y install {{ .packages.fedora.base_desktop | join " " }}{{ range .gpuVendors }} {{ index $.packages.fedora.gpu . | join " " }}{{ end }}
+
+{{   if has "nvidia" .gpuVendors }}
+# blacklist nouveau
+if ! sudo grubby --info=DEFAULT | grep -q 'modprobe.blacklist=[^ ]*nouveau'; then
+    sudo grubby --update-kernel=ALL --args='rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core'
+fi
+{{   end }}
 
 # install rpm as needed
 for rpm_file in ~/.cache/install/*.rpm; do
@@ -124,6 +139,14 @@ fi
 {{ if ne .chassisType "container" }}
 
 go install github.com/badjware/gitforgefs@dev
+
+{{ if has "nvidia" .gpuVendors }}
+# let docker use the GPU (`docker run --gpus all`)
+if ! grep -qs nvidia /etc/docker/daemon.json; then
+    sudo nvidia-ctk runtime configure --runtime=docker
+    sudo systemctl try-restart docker
+fi
+{{ end }}
 
 if [[ ! -d "$HOME/.themes/Orchis" ]]; then
     git clone --depth 1 https://github.com/vinceliuice/Orchis-theme.git /tmp/orchis

@@ -8,8 +8,23 @@
 {{-   $chassisType = (output "powershell.exe" "-NoProfile" "-NonInteractive" "-Command" "if ((Get-CimInstance -Class Win32_Battery | Measure-Object).Count -gt 0) { Write-Output 'laptop' } else { Write-Output 'desktop' }") | trim }}
 {{- end -}}
 
+{{- /* detect GPU vendors from the PCI display controllers (class 0x03xxxx) */ -}}
+{{- $gpuVendors := list }}
+{{- if eq .chezmoi.os "linux" }}
+{{-   $vendorNames := dict "0x1002" "amd" "0x10de" "nvidia" "0x8086" "intel" }}
+{{-   range $device := glob "/sys/bus/pci/devices/*" }}
+{{-     if hasPrefix "0x03" (include (joinPath $device "class")) }}
+{{-       $vendor := get $vendorNames (include (joinPath $device "vendor") | trim) }}
+{{-       if $vendor }}
+{{-         $gpuVendors = append $gpuVendors $vendor }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end -}}
+
 [data]
     chassisType = {{ $chassisType | quote }}
+    gpuVendors = {{ $gpuVendors | uniq | toJson }}
 
     litellmBaseUrl = {{ promptStringOnce . "litellmBaseUrl" "LiteLLM base url" "https://genai.badjware.dev" | quote }}
     litellmApiKey = {{ promptStringOnce . "litellmApiKey" "LiteLLM API key" "" | quote }}

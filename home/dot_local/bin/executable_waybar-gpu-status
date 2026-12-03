@@ -1,15 +1,47 @@
 #!/usr/bin/env bash
+# Print the GPU load as Waybar JSON. The first match wins:
+# an AMD GPU, an NVIDIA GPU that is awake, then an Intel GPU on the xe driver.
 
+# Print the Waybar JSON. Arguments: load percentage, tooltip text.
+print_status() {
+    jq -c -n --arg text "$1%" --arg tooltip "$2" --arg class "gpu" \
+        --argjson percentage "$1" \
+        '{text: $text, percentage: $percentage, tooltip: $tooltip, class: $class}'
+}
+
+# AMD: amdgpu exposes the load, the VRAM usage and the power (in microwatts) in sysfs.
 usage_file="$(find /sys/devices -name gpu_busy_percent -print -quit)"
-[[ -n "$usage_file" ]] || exit 0
+if [[ -n "$usage_file" ]]; then
+    device="$(dirname "$usage_file")"
+    vram_used=$(numfmt --format="%0.1f" --to=iec-i <"$device/mem_info_vram_used")B
+    vram_total=$(numfmt --format="%0.1f" --to=iec-i <"$device/mem_info_vram_total")B
+    power=$(awk '{ printf "%.1f", $1 / 1000000 }' "$device"/hwmon/hwmon*/power1_input)
+    print_status "$(<"$usage_file")" "VRAM: $vram_used/$vram_total"$'\n'"Power: $power W"
+    exit 0
+fi
 
-device="$(dirname "$usage_file")"
-[[ -r "$device/mem_info_vram_used" && -r "$device/mem_info_vram_total" ]] || exit 0
+# NVIDIA: skip the GPU when it is suspended, because nvidia-smi would wake it up.
+for device in /sys/bus/pci/drivers/nvidia/0000:*; do
+    [[ -e "$device" ]] || break
+    [[ "$(<"$device/power/runtime_status")" == "suspended" ]] && break
+    IFS=', ' read -r usage vram_used vram_total power < <(nvidia-smi --id="${device##*/}" \
+        --query-gpu=utilization.gpu,memory.used,memory.total,power.draw --format=csv,noheader,nounits)
+    print_status "$usage" "VRAM: ${vram_used}MiB/${vram_total}MiB"$'\n'"Power: ${power} W"
+    exit 0
+done
 
-usage=$(<"$usage_file")
-vram_used_bytes=$(numfmt --format="%0.1f" --to=iec-i <"$device/mem_info_vram_used")B
-vram_total_bytes=$(numfmt --format="%0.1f" --to=iec-i <"$device/mem_info_vram_total")B
-
-jq -c -n --arg text "$usage%" --arg tooltip "VRAM: $vram_used_bytes/$vram_total_bytes" --arg class "gpu" \
-    --argjson percentage "$usage" \
-    '{text: $text, percentage: $percentage, tooltip: $tooltip, class: $class}'
+# Intel (xe): the load is the time the render GT spends out of its idle state.
+for idle_name in /sys/class/drm/card*/device/tile*/gt*/gtidle/name; do
+    [[ "$(<"$idle_name")" == *-rc ]] || continue
+    gt="$(dirname "$(dirname "$idle_name")")"
+    idle_start=$(<"$gt/gtidle/idle_residency_ms")
+    time_start=${EPOCHREALTIME/./}
+    sleep 0.5
+    idle_end=$(<"$gt/gtidle/idle_residency_ms")
+    time_end=${EPOCHREALTIME/./}
+    elapsed_ms=$(( (time_end - time_start) / 1000 ))
+    usage=$(( 100 - (idle_end - idle_start) * 100 / elapsed_ms ))
+    (( usage < 0 )) && usage=0
+    print_status "$usage" "Frequency: $(<"$gt/freq0/act_freq")/$(<"$gt/freq0/max_freq") MHz"
+    exit 0
+done

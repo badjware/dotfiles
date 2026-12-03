@@ -85,7 +85,6 @@ packages:
       - mpvpaper # AUR
       - qt5-wayland
       - qt6-wayland
-      - rocm-smi-lib
       - rofi-wayland
       - slack-desktop # AUR
       - sway
@@ -130,6 +129,17 @@ packages:
       - xorg-xauth
       - xorg-xhost
       - xorg-xwayland
+
+    # installed for each vendor in .gpuVendors
+    gpu:
+      amd:
+        - rocm-smi-lib
+      intel:
+        - intel-gpu-tools
+      nvidia:
+        - nvidia-container-toolkit
+        - nvidia-open
+        - nvidia-utils
 
   fedora:
     repo:
@@ -216,7 +226,6 @@ packages:
       - grim
       - mako
       - pinentry-qt
-      - rocm-smi
       - rofi-wayland
       - sway
       - swayidle
@@ -258,3 +267,19 @@ packages:
       - xorg-x11-xauth
       - xhost
       - xorg-x11-server-Xwayland
+
+    # added for each vendor in .gpuVendors
+    gpu_repo:
+      nvidia:
+        - https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
+
+    # installed for each vendor in .gpuVendors
+    gpu:
+      amd:
+        - rocm-smi
+      intel:
+        - igt-gpu-tools
+      nvidia:
+        - akmod-nvidia
+        - nvidia-container-toolkit # from the NVIDIA repo
+        - xorg-x11-drv-nvidia-cuda # provides nvidia-smi

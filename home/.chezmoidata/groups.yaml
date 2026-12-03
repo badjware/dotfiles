@@ -1,0 +1,12 @@
+groups:
+  arch:
+    - alpm
+    - docker
+    - kvm
+    - render
+    - video
+  fedora:
+    - docker
+    - kvm
+    - render
+    - video

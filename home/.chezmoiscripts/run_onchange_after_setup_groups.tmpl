@@ -3,13 +3,11 @@
 
 set -euo pipefail
 
-{{- if ne .chezmoi.osRelease.id "fedora" }}
-groups=(docker alpm kvm video)
-{{- else }}
-groups=(docker kvm video)
-{{- end }}
+groups=({{ index .groups .chezmoi.osRelease.id | join " " }})
 missing=()
 for g in "${groups[@]}"; do
+    # skip groups created by packages that are not installed on this host
+    getent group "$g" >/dev/null || continue
     if ! id -nG "$USER" | tr ' ' '\n' | grep -qx "$g"; then
         missing+=("$g")
     fi

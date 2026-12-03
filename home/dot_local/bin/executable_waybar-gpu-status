@@ -20,10 +20,13 @@ if [[ -n "$usage_file" ]]; then
     exit 0
 fi
 
-# NVIDIA: skip the GPU when it is suspended, because nvidia-smi would wake it up.
+# NVIDIA: nvidia-smi wakes the GPU and keeps it awake, so only query it while one of
+# our processes has the GPU open. Processes of other users (docker, nvidia-powerd) are
+# not visible.
 for device in /sys/bus/pci/drivers/nvidia/0000:*; do
     [[ -e "$device" ]] || break
     [[ "$(<"$device/power/runtime_status")" == "suspended" ]] && break
+    [[ -n "$(find /proc/[0-9]*/fd -lname '/dev/nvidia[0-9]*' -print -quit 2>/dev/null)" ]] || break
     IFS=', ' read -r usage vram_used vram_total power < <(nvidia-smi --id="${device##*/}" \
         --query-gpu=utilization.gpu,memory.used,memory.total,power.draw --format=csv,noheader,nounits)
     print_status "$usage" "VRAM: ${vram_used}MiB/${vram_total}MiB"$'\n'"Power: ${power} W"

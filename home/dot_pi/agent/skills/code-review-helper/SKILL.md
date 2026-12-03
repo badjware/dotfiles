@@ -36,8 +36,8 @@ Read diffs, discussions, and draft notes from the JSON file with `jq`. Do not pr
 - `forge`, `repo_url`: the forge type and the web URL of the repository
 - `mr`: title, description, source branch, target branch, head commit SHA, draft flag
 - `changes`: list of file diffs (`old_path`, `new_path`, `new_file`, `deleted_file`, `renamed_file`, `diff`, `url`). `url` opens the file in the forge diff view.
-- `discussions`: existing comment threads (`file`, `line`, `resolved`, `notes`). `resolved` is always null on GitHub, whose REST API does not expose it.
-- `draft_notes`: the user's unsubmitted notes. Empty on GitHub.
+- `discussions`: existing comment threads (`file`, `line`, `resolved`, `notes`). On GitHub, this includes the summary of each submitted review. `resolved` is always null on GitHub, whose REST API does not expose it.
+- `draft_notes`: the user's unsubmitted notes (`note`, `file`, `line`). On GitHub, these are the comments and the summary of the user's pending review.
 - `skipped_files`, when present: files the forge returned without a patch, because they are binary or too large
 - `truncated_files`, when present: the forge capped its file list, so the diffs are incomplete
 
@@ -107,7 +107,7 @@ If something the user asks about cannot be answered from the current context (e.
 
 ## Phase 3: Notes proofreading
 
-On GitLab, run the fetch script again, because the user usually writes notes after Phase 1. Then read the `draft_notes` key of the JSON file. GitHub has no API for unsubmitted review comments, so ask the user to paste their notes or give the path of a file that holds them.
+Run the fetch script again, because the user usually writes notes after Phase 1. Then read the `draft_notes` key of the JSON file. If the user wrote the notes somewhere else, ask them to paste the notes or give the path of a file that holds them.
 
 If there are no notes to review, tell the user.
 

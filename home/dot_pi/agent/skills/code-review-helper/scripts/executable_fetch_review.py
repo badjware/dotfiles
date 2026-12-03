@@ -40,8 +40,11 @@ Saved JSON keys:
   changes        list of {old_path, new_path, new_file, deleted_file,
                  renamed_file, diff, url}. url opens the file in the
                  MR or PR diff view
-  discussions    list of comment threads: {id, file, line, resolved, notes}
-  draft_notes    GitLab only. Empty on GitHub, with draft_notes_note saying why
+  discussions    list of comment threads: {id, file, line, resolved, notes}.
+                 On GitHub, also one thread per submitted review summary
+  draft_notes    the token owner's unsubmitted notes: {id, note,
+                 resolve_discussion, file, line}. On GitHub, the comments
+                 and the summary of the owner's pending review
   skipped_files  files with no usable patch (binary or oversized)
   truncated_files  present when the forge capped the file list
 """
@@ -201,6 +204,18 @@ def _github_api(host: str) -> str:
     return f"https://{host}/api/v3"
 
 
+def _hunk_end_line(hunk: str) -> int | None:
+    """Return the new-side line number of the last line of a review comment's
+    diff_hunk, which is the commented line. The review comments endpoint
+    returns no `line`. Return None if the hunk ends on a removed line."""
+    lines = hunk.splitlines()
+    match = re.match(r"@@ -\d+(?:,\d+)? \+(\d+)", lines[0]) if lines else None
+    if not match or lines[-1].startswith("-"):
+        return None
+    body = lines[1:]
+    return int(match.group(1)) + sum(not l.startswith("-") for l in body) - 1
+
+
 def fetch_github(host: str, project: str, number: int) -> dict[str, Any]:
     headers = github_headers()
     api = _github_api(host)
@@ -212,6 +227,15 @@ def fetch_github(host: str, project: str, number: int) -> dict[str, Any]:
     conversation = _api_paged(
         f"{api}/repos/{project}/issues/{number}/comments", headers, "github"
     )
+    # GitHub shows a PENDING review only to its author, so a pending review
+    # here belongs to the token owner.
+    reviews = _api_paged(f"{base}/reviews", headers, "github")
+    pending = [r for r in reviews if r.get("state") == "PENDING"]
+    pending_comments = [
+        c
+        for r in pending
+        for c in _api_paged(f"{base}/reviews/{r['id']}/comments", headers, "github")
+    ]
 
     files_url = f"https://{host}/{project}/pull/{number}/files"
     changes: list[dict[str, Any]] = []
@@ -261,6 +285,25 @@ def fetch_github(host: str, project: str, number: int) -> dict[str, Any]:
             {"id": c["id"], "resolvable": None, "resolved": None,
              "file": None, "line": None, "notes": []},
         )["notes"].append({"author": c["user"]["login"], "body": c.get("body") or ""})
+    for r in reviews:
+        if r in pending or not r.get("body"):
+            continue
+        threads[r["id"]] = {
+            "id": r["id"], "resolvable": None, "resolved": None,
+            "file": None, "line": None,
+            "notes": [{"author": r["user"]["login"], "body": r["body"]}],
+        }
+
+    draft_notes = [
+        {"id": r["id"], "note": r["body"], "resolve_discussion": False,
+         "file": None, "line": None}
+        for r in pending
+        if r.get("body")
+    ] + [
+        {"id": c["id"], "note": c.get("body") or "", "resolve_discussion": False,
+         "file": c.get("path"), "line": _hunk_end_line(c.get("diff_hunk") or "")}
+        for c in pending_comments
+    ]
 
     result: dict[str, Any] = {
         "forge": "github",
@@ -275,14 +318,12 @@ def fetch_github(host: str, project: str, number: int) -> dict[str, Any]:
         },
         "changes": changes,
         "discussions": list(threads.values()),
-        "draft_notes": [],
-        "draft_notes_note": (
-            "GitHub has no API for unsubmitted review comments. To proofread "
-            "your notes, paste them or give their file path."
-        ),
+        "draft_notes": draft_notes,
     }
     if skipped:
         result["skipped_files"] = skipped
+    if not draft_notes:
+        result["draft_notes_note"] = "No pending review found for this pull request."
     if len(files) >= GITHUB_FILE_CAP:
         result["truncated_files"] = (
             f"GitHub returned only the first {GITHUB_FILE_CAP} files."

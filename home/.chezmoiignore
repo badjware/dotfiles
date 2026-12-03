@@ -19,11 +19,3 @@
 .config/frp
 .config/systemd/user/frpc.service
 {{- end }}
-
-# chat apps autostart on the machine that runs them
-{{- if not (regexMatch "axceta" .chezmoi.hostname) }}
-.config/autostart/slack.desktop
-{{- end }}
-{{- if ne .chezmoi.hostname "pallet" }}
-.config/autostart/discord.desktop
-{{- end }}

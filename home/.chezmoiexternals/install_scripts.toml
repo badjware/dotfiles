@@ -13,6 +13,6 @@
 
 [".cache/install/mirrord.sh"]
     type = "file"
-    url = "https://raw.githubusercontent.com/metalbear-co/mirrord/3.292.0/scripts/install.sh"
+    url = "https://raw.githubusercontent.com/metalbear-co/mirrord/3.294.0/scripts/install.sh"
     checksum.sha256 = "3a6e12d19302c9cce295b90db865ca640e3f5ab4ce90c0c6abe0f71b4fbeb3bb"
     executable = true

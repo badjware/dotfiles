@@ -14,6 +14,10 @@
 .local/bin/prime-run
 {{- end }}
 
+{{- if ne .chassisType "laptop" }}
+.config/systemd/user/wifi-wired-toggle.service
+{{- end }}
+
 # only setup frp on pallet for now
 {{- if ne .chezmoi.hostname "pallet" }}
 .config/frp

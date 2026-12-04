@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# Turn Wi-Fi off while an Ethernet interface is connected, and back on when none is.
+check() {
+    if nmcli -t -f TYPE,STATE device | grep -q '^ethernet:connected$'; then
+        nmcli radio wifi off
+    else
+        nmcli radio wifi on
+    fi
+}
+
+check
+nmcli monitor | while read -r line; do
+    case "$line" in
+        en*) check ;;
+    esac
+done

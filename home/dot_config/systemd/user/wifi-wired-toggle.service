@@ -1,0 +1,9 @@
+[Unit]
+Description=Turn Wi-Fi off while Ethernet is connected
+
+[Service]
+ExecStart=%h/.local/bin/wifi-wired-toggle
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

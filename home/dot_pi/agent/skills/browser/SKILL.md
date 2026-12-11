@@ -1,14 +1,14 @@
 ---
 name: browser
-description: "Control a Chrome browser: navigate, click, type, submit forms, and read content from the live DOM (including JS-rendered or auth-gated pages). Use when the task requires interaction or when the content is only available after client-side rendering. Heavy: starts a persistent Chrome instance and requires a Wayland display (`$WAYLAND_DISPLAY` must be set)."
+description: "Control a Chromium browser: navigate, click, type, submit forms, and read content from the live DOM (including JS-rendered or auth-gated pages). Use when the task requires interaction or when the content is only available after client-side rendering. Heavy: starts a persistent Chromium instance and requires a Wayland display (`$WAYLAND_DISPLAY` must be set)."
 version: 1
 updated: "2026-09-01"
-compatibility: "Requires Node.js, Google Chrome, either the patchright or playwright Node module, and a Wayland display."
+compatibility: "Requires Node.js, Chromium, the playwright-core Node module, and a Wayland display."
 ---
 
 # Browser Skill
 
-Controls a persistent Chrome instance via CDP (Chrome DevTools Protocol) on `localhost:9222`.
+Controls a persistent Chromium instance via CDP (Chrome DevTools Protocol) on `localhost:9222`.
 All scripts live in the skill directory at `scripts/`. Never chain scripts together with `&&` or `;` in the same `bash` call.
 
 ## Setup

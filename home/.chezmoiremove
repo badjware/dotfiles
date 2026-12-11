@@ -5,6 +5,7 @@
 .pi/agent/skills/tmux
 .pi/agent/skills/grill-me
 .pi/agent/skills/mr-review
+.pi/agent/skills/browser/scripts/humanizer.js
 .local/bin/apod
 .local/bin/setup-outputs
 .local/bin/linux-wallpaperengine

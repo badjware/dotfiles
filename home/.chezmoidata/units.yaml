@@ -14,6 +14,3 @@ units:
     - mako.service
     - gammastep.service
     - wifi-wired-toggle.service
-    # - wayvnc-event-watcher.service
-    # - sit-down.timer
-    # - stand-up.timer

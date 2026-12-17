@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# Keep HEADLESS-1 enabled while no other output is active, so that Sunshine always has an output to capture.
+
+headless_output="HEADLESS-1"
+sunshine_output_restore_cache="$XDG_RUNTIME_DIR/sunshine_output_restore_cache"
+
+check() {
+    [[ -f "$sunshine_output_restore_cache" ]] && return
+    # only act when the state must change: each output change sends a new event
+    action=$(swaymsg -t get_outputs | jq -r --arg name "$headless_output" '
+        (map(select(.name == $name)) | first | .active) as $headless
+        | any(.[]; .active and .name != $name) as $other
+        | if $headless == null then empty
+          elif $other and $headless then "disable"
+          elif ($other or $headless) | not then "enable"
+          else empty end')
+    if [[ -n "$action" ]]; then
+        echo "Running: output $headless_output $action"
+        swaymsg output "$headless_output" "$action" >/dev/null
+    fi
+}
+
+check
+systemd-notify --ready
+swaymsg -t subscribe -m '["output"]' | while read -r _; do
+    check
+done

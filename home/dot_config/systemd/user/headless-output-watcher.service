@@ -1,0 +1,11 @@
+[Unit]
+Description=Enable the headless output while no other output is active
+PartOf=graphical-session.target
+After=sway-session.target
+
+[Service]
+Type=notify
+NotifyAccess=all
+ExecStart=%h/.local/bin/headless-output-watcher
+Restart=on-failure
+RestartSec=5s

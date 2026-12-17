@@ -10,10 +10,10 @@ if [[ -f "$sunshine_output_restore_cache" ]]; then
             swaymsg output "$output" enable >/dev/null
         fi
     done
+    rm "$sunshine_output_restore_cache"
     echo "Disabling output $selected_output"
     swaymsg output "$selected_output" disable >/dev/null
 
-    rm "$sunshine_output_restore_cache"
     systemctl --user start gammastep swayidle
     idle
 fi

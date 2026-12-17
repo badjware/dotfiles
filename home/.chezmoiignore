@@ -23,3 +23,7 @@
 .config/frp
 .config/systemd/user/frpc.service
 {{- end }}
+
+{{- if eq .chassisType "laptop" }}
+.config/pipewire/pipewire.conf.d/add-combined-sink.conf
+{{- end }}
